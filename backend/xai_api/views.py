@@ -4,12 +4,14 @@ from rest_framework.response import Response
 from rest_framework import status, generics, permissions
 from django.shortcuts import render
 from django.db.models import Q
+from django.utils.dateparse import parse_date
 from rest_framework.parsers import FormParser , MultiPartParser
 from .serializers import MRIUploadSerializer, ScanAnalysisSerializer, PatientSerializer
 from .xai_service import generate_gradcam_and_predict
 from .models import ScanAnalysis, Patient
 
 MAX_UPLOAD_SIZE_MB = 15
+ALLOWED_IMAGE_FORMATS = {'JPEG', 'PNG'}
 # Create your views here.
 #Old 
 class AnalyzeMRIView(APIView):
@@ -66,7 +68,17 @@ class ScanListCreateView(generics.ListCreateAPIView):
                 | Q(patient__first_name__icontains=search_query)
                 | Q(patient__last_name__icontains=search_query)
             )
+        date_from = self.request.query_params.get('date_from')
+        if date_from:
+            parsed_from = parse_date(date_from)
+            if parsed_from:
+                queryset = queryset.filter(created_at__date__gte=parsed_from)
 
+        date_to = self.request.query_params.get('date_to')
+        if date_to:
+            parsed_to = parse_date(date_to)
+            if parsed_to:
+                queryset = queryset.filter(created_at__date__lte=parsed_to)
         return queryset
 
     def create(self, request, *args, **kwargs):
@@ -85,7 +97,13 @@ class ScanListCreateView(generics.ListCreateAPIView):
 
         try:
             with Image.open(image_file) as img:
+                img_format = img.format
                 img.verify()
+            if img_format not in ALLOWED_IMAGE_FORMATS:
+                return Response(
+                    {"error": "Nieobsługiwany format obrazu. Wymagany format pliku to .jpg lub .png."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             image_file.seek(0)
         except (UnidentifiedImageError, Exception):
             return Response({"error": "Przesłany plik nie jest prawidłowym obrazem. Wymagany format pliku to .jpg lub .png ."}, status=status.HTTP_400_BAD_REQUEST)
