@@ -95,18 +95,18 @@ def download_bytes(base_url: str, url: str) -> bytes:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Benchmark wydajności (WNF-6) i determinizmu (WNF-7).")
+    parser = argparse.ArgumentParser(description="Badanie wydajności i determinizmu.")
     parser.add_argument("--base-url", default="http://localhost:8000", help="Adres bazowy API")
     parser.add_argument("--username", required=True, help="Login konta lekarza")
     parser.add_argument("--password", required=True, help="Hasło konta lekarza")
-    parser.add_argument("--testing-dir", default="/app/dataset/archive/Testing", help="Katalog ze skanami Testing")
-    parser.add_argument("--count", type=int, default=24, help="Liczba mierzonych żądań POST /api/scans/")
-    parser.add_argument("--output", default="benchmark_wnf6_results.json", help="Plik wyjściowy JSON")
-    parser.add_argument("--keep", action="store_true", help="Nie usuwaj utworzonych badań testowych po zakończeniu")
+    parser.add_argument("--testing-dir", default="/app/dataset/archive/Testing", help="Katalog ze skanami")
+    parser.add_argument("--count", type=int, default=24, help="Liczba mierzonych żądań")
+    parser.add_argument("--output", default="test_wnf6_results.json", help="Plik wyjściowy JSON")
+    #parser.add_argument("--keep", action="store_true", help="Nie usuwaj utworzonych badań testowych po zakończeniu")
     args = parser.parse_args()
 
     base_url = args.base_url.rstrip("/")
-    print(f"[1/4] Logowanie do {base_url} jako '{args.username}'...")
+    print(f"Logowanie do {base_url} jako '{args.username}'")
     _, tokens = api_json_request(
         f"{base_url}/api/token/",
         method="POST",
@@ -121,20 +121,20 @@ def main():
 
     try:
         # 1 żądanie rozgrzewkowe (wyłączone ze statystyk głównych)
-        print("[2/4] Żądanie rozgrzewkowe...")
+        print("Żądanie próbne")
         warm_time, _, warm_data = upload_scan(base_url, access_token, bench_patient_id, images[0])
         created_ids.append(warm_data["id"])
-        print(f"      Czas rozgrzewkowy: {warm_time:.3f} s")
+        print(f"Czas próbny: {warm_time:.3f} s")
 
         # Główna seria pomiarowa WNF-6
-        print(f"[3/4] Pomiar {len(images)} żądań POST /api/scans/ (CPU end-to-end)...")
+        print(f"Pomiar {len(images)} żądań POST")
         timings = []
         for i, img_path in enumerate(images, start=1):
             elapsed, status_code, data = upload_scan(base_url, access_token, bench_patient_id, img_path)
             created_ids.append(data["id"])
             timings.append(elapsed)
             print(
-                f"      [{i:02d}/{len(images)}] {img_path.parent.name}/{img_path.name} -> "
+                f"[{i:02d}/{len(images)}] {img_path.parent.name}/{img_path.name} -> "
                 f"{data['predicted_class']} ({data['confidence_percent']}%) | {elapsed:.3f} s (HTTP {status_code})"
             )
 
@@ -142,7 +142,7 @@ def main():
         p95_idx = min(len(sorted_times) - 1, int(0.95 * len(sorted_times)))
 
         # Test determinizmu WNF-7 (5 powtórzeń na tym samym skanie przez HTTP)
-        print("[4/4] Test determinizmu XAI (5 powtórzeń tego samego skanu przez HTTP)...")
+        print("Test determinizmu XAI")
         det_hashes = []
         det_preds = []
         for _ in range(5):
@@ -174,7 +174,7 @@ def main():
 
         Path(args.output).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        print("\n=== PODSUMOWANIE BENCHMARKU (WNF-4, WNF-6, WNF-7) ===")
+        print("\nPodsumowanie testu")
         print(json.dumps(report, indent=2, ensure_ascii=False))
 
     finally:

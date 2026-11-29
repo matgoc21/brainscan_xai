@@ -134,7 +134,7 @@ class ScanListCreateView(generics.ListCreateAPIView):
             if age is not None and existing_patient.age is not None and age != existing_patient.age:
                 conflicts.append(f"Wiek w bazie: '{existing_patient.age}'.")
             if gender and existing_patient.gender and gender != existing_patient.gender:
-                conflicts.append(f"Płeć w bazie: '{existing_patient.age}'.")
+                conflicts.append(f"Płeć w bazie: '{existing_patient.gender}'.")
 
             if conflicts:
                 conflict_str = ", ".join(conflicts)

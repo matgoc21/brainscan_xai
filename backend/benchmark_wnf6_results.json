@@ -1,0 +1,17 @@
+{
+  "base_url": "http://localhost:8000",
+  "platform": "Linux-7.3.6-300.fc45.x86_64-x86_64-with-glibc2.41",
+  "processor": "x86_64",
+  "cpu_count": 8,
+  "sample_count": 24,
+  "warmup_seconds": 0.1082,
+  "min_seconds": 0.0719,
+  "mean_seconds": 0.1018,
+  "median_seconds": 0.1042,
+  "p95_seconds": 0.1169,
+  "max_seconds": 0.1251,
+  "wnf6_under_3s_all": true,
+  "wnf6_under_3s_p95": true,
+  "wnf7_determinism_passed": true,
+  "wnf7_heatmap_sha256": "dec776b773bb9314a1251f9dc20fa7c5e46a58334f4463f16b593e278ac99db7"
+}
