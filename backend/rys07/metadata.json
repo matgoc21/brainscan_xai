@@ -1,0 +1,96 @@
+{
+  "fig_7_2_correct": {
+    "glioma": {
+      "source_image": "glioma/Te-gl_92.jpg",
+      "resolution": "512x512",
+      "orig_file": "fig72_glioma_orig.png",
+      "cam_file": "fig72_glioma_cam.png",
+      "predicted_class": "glioma",
+      "confidence_percent": 99.89,
+      "probabilities": {
+        "glioma": 99.89,
+        "meningioma": 0.11,
+        "notumor": 0.0,
+        "pituitary": 0.0
+      },
+      "actual_class": "glioma"
+    },
+    "meningioma": {
+      "source_image": "meningioma/Te-me_257.jpg",
+      "resolution": "512x512",
+      "orig_file": "fig72_meningioma_orig.png",
+      "cam_file": "fig72_meningioma_cam.png",
+      "predicted_class": "meningioma",
+      "confidence_percent": 99.01,
+      "probabilities": {
+        "glioma": 0.97,
+        "meningioma": 99.01,
+        "notumor": 0.0,
+        "pituitary": 0.02
+      },
+      "actual_class": "meningioma"
+    },
+    "notumor": {
+      "source_image": "notumor/Te-no_307.jpg",
+      "resolution": "400x442",
+      "orig_file": "fig72_notumor_orig.png",
+      "cam_file": "fig72_notumor_cam.png",
+      "predicted_class": "notumor",
+      "confidence_percent": 99.79,
+      "probabilities": {
+        "glioma": 0.11,
+        "meningioma": 0.1,
+        "notumor": 99.79,
+        "pituitary": 0.0
+      },
+      "actual_class": "notumor"
+    },
+    "pituitary": {
+      "source_image": "pituitary/Te-pi_344.jpg",
+      "resolution": "512x512",
+      "orig_file": "fig72_pituitary_orig.png",
+      "cam_file": "fig72_pituitary_cam.png",
+      "predicted_class": "pituitary",
+      "confidence_percent": 99.95,
+      "probabilities": {
+        "glioma": 0.0,
+        "meningioma": 0.04,
+        "notumor": 0.0,
+        "pituitary": 99.95
+      },
+      "actual_class": "pituitary"
+    }
+  },
+  "fig_7_3_errors": [
+    {
+      "source_image": "meningioma/Te-me_66.jpg",
+      "resolution": "278x306",
+      "orig_file": "fig73_err1_gm_orig.png",
+      "cam_file": "fig73_err1_gm_cam.png",
+      "predicted_class": "glioma",
+      "confidence_percent": 39.85,
+      "probabilities": {
+        "glioma": 39.85,
+        "meningioma": 20.97,
+        "notumor": 39.18,
+        "pituitary": 0.0
+      },
+      "actual_class": "meningioma"
+    },
+    {
+      "source_image": "meningioma/Te-me_37.jpg",
+      "resolution": "630x423",
+      "orig_file": "fig73_err2_ambig_orig.png",
+      "cam_file": "fig73_err2_ambig_cam.png",
+      "predicted_class": "notumor",
+      "confidence_percent": 35.53,
+      "probabilities": {
+        "glioma": 19.35,
+        "meningioma": 29.72,
+        "notumor": 35.53,
+        "pituitary": 15.41
+      },
+      "actual_class": "meningioma"
+    }
+  ]
+}
