@@ -68,159 +68,159 @@
 //         }
 //     };
 //     const patientName = `${scan.patient.first_name} ${scan.patient.last_name}`.trim();
-//     return (
-//         <View style={styles.overlay}>
-//             <View style={styles.card}>
-//                 <ScrollView contentContainerStyle={styles.scrollContent}>
-//                 <View style={styles.headerRow}>
-//                     <Text style={styles.title}>Pacjent: {scan.patient.identifier}</Text>
-//                     <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-//                     <Text style={styles.closeBtnText}>✕ Zamknij</Text>
-//                     </TouchableOpacity>
-//                 </View>
+  //   return (
+  //       <View style={styles.overlay}>
+  //           <View style={styles.card}>
+  //               <ScrollView contentContainerStyle={styles.scrollContent}>
+  //               <View style={styles.headerRow}>
+  //                   <Text style={styles.title}>Pacjent: {scan.patient.identifier}</Text>
+  //                   <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+  //                   <Text style={styles.closeBtnText}>✕ Zamknij</Text>
+  //                   </TouchableOpacity>
+  //               </View>
 
-//                 <Text style={styles.subtitle}>
-//                   {patientName ? `${patientName}` : ''}
-//                   {scan.patient.age ? `(${scan.patient.age} lat) ` : ''}
-//                   {scan.patient.gender}
+  //               <Text style={styles.subtitle}>
+  //                 {patientName ? `${patientName}` : ''}
+  //                 {scan.patient.age ? `(${scan.patient.age} lat) ` : ''}
+  //                 {scan.patient.gender}
                   
-//                 </Text>
+  //               </Text>
 
-//                 <Text style={styles.dateText}>
-//                     Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
-//                 </Text>
+  //               <Text style={styles.dateText}>
+  //                   Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
+  //               </Text>
 
-//                 {/* Karta z wynikiem diagnozy */}
-//                 <View style={styles.diagnosisBox}>
-//                     <View>
-//                     <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
-//                     <Text style={styles.diagValue}>
-//                         {CLASS_LABELS[scan.predicted_class] || scan.predicted_class.toUpperCase()}
-//                     </Text>
-//                     </View>
-//                     <View style={styles.confidenceBadge}>
-//                     <Text style={styles.confLabel}>Pewność</Text>
-//                     <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
-//                     </View>
-//                 </View>
+  //               {/* Karta z wynikiem diagnozy */}
+  //               <View style={styles.diagnosisBox}>
+  //                   <View>
+  //                   <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
+  //                   <Text style={styles.diagValue}>
+  //                       {CLASS_LABELS[scan.predicted_class] || scan.predicted_class.toUpperCase()}
+  //                   </Text>
+  //                   </View>
+  //                   <View style={styles.confidenceBadge}>
+  //                   <Text style={styles.confLabel}>Pewność</Text>
+  //                   <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
+  //                   </View>
+  //               </View>
 
-//                 {/* Słupki prawdopodobieństw */}
+  //               {/* Słupki prawdopodobieństw */}
 
-//                 {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
-//                   <View style={styles.probsContainer}>
-//                     <Text style = {styles.sectionLabel}>Rozkład prawdopodobieństw (4 klasy): </Text>
-//                     {Object.keys(CLASS_LABELS).map((classKey) => {
-//                       const probValue = scan.probabilities[classKey] || 0;
-//                       const isWinner = classKey === scan.predicted_class;
-//                       return (
-//                         <View key={classKey} style={styles.probRow}>
-//                           <Text style={[styles.probName, isWinner && styles.probNameWinner]}>
-//                             {CLASS_LABELS[classKey]}
-//                           </Text>
-//                           <View style={styles.probBarBackground}>
-//                             <View
-//                               style={[
-//                                 styles.probBarFill,
-//                                 {width: `${probValue}%`, backgroundColor:  isWinner ? '#27ae60' : '#3498db' }
-//                               ]}
-//                             />
-//                           </View>
-//                           <Text style={[styles.probValueText, isWinner && styles.probValueTextWinner]}>
-//                             {probValue}%
-//                           </Text>
-//                         </View>
-//                       );
-//                     })}
-//                   </View>
-//                 )}
+  //               {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
+  //                 <View style={styles.probsContainer}>
+  //                   <Text style = {styles.sectionLabel}>Rozkład prawdopodobieństw (4 klasy): </Text>
+  //                   {Object.keys(CLASS_LABELS).map((classKey) => {
+  //                     const probValue = scan.probabilities[classKey] || 0;
+  //                     const isWinner = classKey === scan.predicted_class;
+  //                     return (
+  //                       <View key={classKey} style={styles.probRow}>
+  //                         <Text style={[styles.probName, isWinner && styles.probNameWinner]}>
+  //                           {CLASS_LABELS[classKey]}
+  //                         </Text>
+  //                         <View style={styles.probBarBackground}>
+  //                           <View
+  //                             style={[
+  //                               styles.probBarFill,
+  //                               {width: `${probValue}%`, backgroundColor:  isWinner ? '#27ae60' : '#3498db' }
+  //                             ]}
+  //                           />
+  //                         </View>
+  //                         <Text style={[styles.probValueText, isWinner && styles.probValueTextWinner]}>
+  //                           {probValue}%
+  //                         </Text>
+  //                       </View>
+  //                     );
+  //                   })}
+  //                 </View>
+  //               )}
 
-//                 {/* Wizualizacja skanu i mapy ciepła */}
-//                 <View style={styles.imageWrapper}>
-//                     <Image
-//                     source={{ uri: getImageUrl(scan.original_image) }}
-//                     style={styles.scanImage}
-//                     resizeMode="contain"
-//                     />
-//                     {scan.heatmap_image && viewMode !== 'original' && (
-//                     <Image
-//                         source={{ uri: getImageUrl(scan.heatmap_image) }}
-//                         style={[
-//                         styles.scanImage,
-//                         styles.heatmapOverlay,
-//                         { opacity: viewMode === 'heatmap' ? 1 : opacity },
-//                         ]}
-//                         resizeMode="contain"
-//                     />
-//                     )}
-//                 </View>
+  //               {/* Wizualizacja skanu i mapy ciepła */}
+  //               <View style={styles.imageWrapper}>
+  //                   <Image
+  //                   source={{ uri: getImageUrl(scan.original_image) }}
+  //                   style={styles.scanImage}
+  //                   resizeMode="contain"
+  //                   />
+  //                   {scan.heatmap_image && viewMode !== 'original' && (
+  //                   <Image
+  //                       source={{ uri: getImageUrl(scan.heatmap_image) }}
+  //                       style={[
+  //                       styles.scanImage,
+  //                       styles.heatmapOverlay,
+  //                       { opacity: viewMode === 'heatmap' ? 1 : opacity },
+  //                       ]}
+  //                       resizeMode="contain"
+  //                   />
+  //                   )}
+  //               </View>
 
-//                 {/* Przełącznik trybu widoku */}
-//                 <Text style={styles.sectionLabel}>Tryb wizualizacji XAI (Layer Grad-CAM):</Text>
-//                 <View style={styles.modeRow}>
-//                     <TouchableOpacity
-//                     style={[styles.modeBtn, viewMode === 'original' && styles.modeBtnActive]}
-//                     onPress={() => setViewMode('original')}
-//                     >
-//                     <Text style={[styles.modeBtnText, viewMode === 'original' && styles.modeBtnTextActive]}>
-//                         Oryginał MRI
-//                     </Text>
-//                     </TouchableOpacity>
+  //               {/* Przełącznik trybu widoku */}
+  //               <Text style={styles.sectionLabel}>Tryb wizualizacji XAI (Layer Grad-CAM):</Text>
+  //               <View style={styles.modeRow}>
+  //                   <TouchableOpacity
+  //                   style={[styles.modeBtn, viewMode === 'original' && styles.modeBtnActive]}
+  //                   onPress={() => setViewMode('original')}
+  //                   >
+  //                   <Text style={[styles.modeBtnText, viewMode === 'original' && styles.modeBtnTextActive]}>
+  //                       Oryginał MRI
+  //                   </Text>
+  //                   </TouchableOpacity>
 
-//                     <TouchableOpacity
-//                     style={[styles.modeBtn, viewMode === 'overlay' && styles.modeBtnActive]}
-//                     onPress={() => setViewMode('overlay')}
-//                     >
-//                     <Text style={[styles.modeBtnText, viewMode === 'overlay' && styles.modeBtnTextActive]}>
-//                         Przenikanie
-//                     </Text>
-//                     </TouchableOpacity>
+  //                   <TouchableOpacity
+  //                   style={[styles.modeBtn, viewMode === 'overlay' && styles.modeBtnActive]}
+  //                   onPress={() => setViewMode('overlay')}
+  //                   >
+  //                   <Text style={[styles.modeBtnText, viewMode === 'overlay' && styles.modeBtnTextActive]}>
+  //                       Przenikanie
+  //                   </Text>
+  //                   </TouchableOpacity>
 
-//                     <TouchableOpacity
-//                     style={[styles.modeBtn, viewMode === 'heatmap' && styles.modeBtnActive]}
-//                     onPress={() => setViewMode('heatmap')}
-//                     >
-//                     <Text style={[styles.modeBtnText, viewMode === 'heatmap' && styles.modeBtnTextActive]}>
-//                         Pełny Grad-CAM
-//                     </Text>
-//                     </TouchableOpacity>
-//                 </View>
+  //                   <TouchableOpacity
+  //                   style={[styles.modeBtn, viewMode === 'heatmap' && styles.modeBtnActive]}
+  //                   onPress={() => setViewMode('heatmap')}
+  //                   >
+  //                   <Text style={[styles.modeBtnText, viewMode === 'heatmap' && styles.modeBtnTextActive]}>
+  //                       Pełny Grad-CAM
+  //                   </Text>
+  //                   </TouchableOpacity>
+  //               </View>
 
-//                 {/* Sterowanie intensywnością nakładki w trybie Przenikania */}
-//                 {viewMode === 'overlay' && (
-//                     <View style={styles.opacityContainer}>
-//                     <Text style={styles.opacityLabel}>
-//                         Intensywność warstwy Grad-CAM: {Math.round(opacity * 100)}%
-//                     </Text>
-//                     <View style={styles.opacityButtons}>
-//                         {[0.25, 0.5, 0.75, 1.0].map((val) => (
-//                         <TouchableOpacity
-//                             key={val}
-//                             style={[styles.opBtn, opacity === val && styles.opBtnActive]}
-//                             onPress={() => setOpacity(val)}
-//                         >
-//                             <Text style={[styles.opBtnText, opacity === val && styles.opBtnTextActive]}>
-//                             {val * 100}%
-//                             </Text>
-//                         </TouchableOpacity>
-//                         ))}
-//                     </View>
-//                     </View>
-//                 )}
+  //               {/* Sterowanie intensywnością nakładki w trybie Przenikania */}
+  //               {viewMode === 'overlay' && (
+  //                   <View style={styles.opacityContainer}>
+  //                   <Text style={styles.opacityLabel}>
+  //                       Intensywność warstwy Grad-CAM: {Math.round(opacity * 100)}%
+  //                   </Text>
+  //                   <View style={styles.opacityButtons}>
+  //                       {[0.25, 0.5, 0.75, 1.0].map((val) => (
+  //                       <TouchableOpacity
+  //                           key={val}
+  //                           style={[styles.opBtn, opacity === val && styles.opBtnActive]}
+  //                           onPress={() => setOpacity(val)}
+  //                       >
+  //                           <Text style={[styles.opBtnText, opacity === val && styles.opBtnTextActive]}>
+  //                           {val * 100}%
+  //                           </Text>
+  //                       </TouchableOpacity>
+  //                       ))}
+  //                   </View>
+  //                   </View>
+  //               )}
 
-//                 {/* Przycisk usunięcia badania */}
-//                 <TouchableOpacity
-//                     style={styles.deleteBtn}
-//                     onPress={handleDelete}
-//                     disabled={deleting}
-//                 >
-//                     <Text style={styles.deleteBtnText}>
-//                     {deleting ? 'Usuwanie...' : 'Usuń badanie z bazy'}
-//                     </Text>
-//                 </TouchableOpacity>
-//                 </ScrollView>
-//             </View>
-//     </View>
-//   );
+  //               {/* Przycisk usunięcia badania */}
+  //               <TouchableOpacity
+  //                   style={styles.deleteBtn}
+  //                   onPress={handleDelete}
+  //                   disabled={deleting}
+  //               >
+  //                   <Text style={styles.deleteBtnText}>
+  //                   {deleting ? 'Usuwanie...' : 'Usuń badanie z bazy'}
+  //                   </Text>
+  //               </TouchableOpacity>
+  //               </ScrollView>
+  //           </View>
+  //   </View>
+  // );
 // }
 // const styles = StyleSheet.create({
 //   overlay: {
@@ -557,192 +557,347 @@ export default function ScanDetailModal({ scan, onClose, onDeleted }: ScanDetail
     .filter(Boolean)
     .join(' ');
 
-  return (
-    <View style={styles.overlay}>
-      <View style={styles.card}>
-        <ScrollView contentContainerStyle={styles.scrollContent}>
-          <View style={styles.headerRow}>
-            <Text style={styles.title}>Pacjent: {scan.patient.identifier}</Text>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Text style={styles.closeBtnText}>✕ Zamknij</Text>
-            </TouchableOpacity>
-          </View>
-
-          {patientDetails ? <Text style={styles.subtitle}>{patientDetails}</Text> : null}
-
-          <Text style={styles.dateText}>
-            Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
-          </Text>
-
-          {/* Karta z wynikiem diagnozy */}
-          <View style={styles.diagnosisBox}>
-            <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
-              <Text style={styles.diagValue}>
-                {CLASS_LABELS[scan.predicted_class] || scan.predicted_class.toUpperCase()}
-              </Text>
-            </View>
-            <View style={styles.confidenceBadge}>
-              <Text style={styles.confLabel}>Pewność</Text>
-              <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
-            </View>
-          </View>
-
-          {/* Słupki prawdopodobieństw */}
-          {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
-            <View style={styles.probsContainer}>
-              <Text style={styles.sectionLabel}>Rozkład prawdopodobieństw (4 klasy):</Text>
-              {Object.keys(CLASS_LABELS).map((classKey) => {
-                const probValue = scan.probabilities[classKey] ?? 0;
-                const isWinner = classKey === scan.predicted_class;
-                return (
-                  <View key={classKey} style={styles.probRow}>
-                    <Text style={[styles.probName, isWinner && styles.probNameWinner]}>
-                      {CLASS_LABELS[classKey]}
-                    </Text>
-                    <View style={styles.probBarBackground}>
-                      <View
-                        style={[
-                          styles.probBarFill,
-                          {
-                            width: `${Math.min(100, Math.max(0, probValue))}%`,
-                            backgroundColor: isWinner ? theme.success : theme.primary,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Text style={[styles.probValueText, isWinner && styles.probValueTextWinner]}>
-                      {probValue}%
-                    </Text>
-                  </View>
-                );
-              })}
-            </View>
-          )}
-
-          {/* Wizualizacja skanu i mapy ciepła */}
-          <View style={styles.imageWrapper}>
-            <Image
-              source={{ uri: getImageUrl(scan.original_image) }}
-              style={styles.scanImage}
-              resizeMode="contain"
-            />
-            {scan.heatmap_image && viewMode !== 'original' && (
-              <Image
-                source={{ uri: getImageUrl(scan.heatmap_image) }}
-                style={[
-                  styles.scanImage,
-                  styles.heatmapOverlay,
-                  { opacity: viewMode === 'heatmap' ? 1 : opacity },
-                ]}
-                resizeMode="contain"
-              />
-            )}
-          </View>
-
-          {/* Przełącznik trybu widoku */}
-          <Text style={styles.sectionLabel}>Tryb wizualizacji XAI (Layer Grad-CAM):</Text>
-          <View style={styles.modeRow}>
-            <TouchableOpacity
-              style={[styles.modeBtn, viewMode === 'original' && styles.modeBtnActive]}
-              onPress={() => setViewMode('original')}
-            >
-              <Text style={[styles.modeBtnText, viewMode === 'original' && styles.modeBtnTextActive]}>
-                Oryginał MRI
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.modeBtn, viewMode === 'overlay' && styles.modeBtnActive]}
-              onPress={() => setViewMode('overlay')}
-            >
-              <Text style={[styles.modeBtnText, viewMode === 'overlay' && styles.modeBtnTextActive]}>
-                Przenikanie
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.modeBtn, viewMode === 'heatmap' && styles.modeBtnActive]}
-              onPress={() => setViewMode('heatmap')}
-            >
-              <Text style={[styles.modeBtnText, viewMode === 'heatmap' && styles.modeBtnTextActive]}>
-                Pełny Grad-CAM
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Płynny suwak + szybkie presety intensywności w trybie Przenikania */}
-          {viewMode === 'overlay' && (
-            <View style={styles.opacityContainer}>
-              <Text style={styles.opacityLabel}>
-                Przezroczystość warstwy Grad-CAM: {Math.round(opacity * 100)}%
-              </Text>
-
-              {Platform.OS === 'web' ? (
-                <View style={styles.webSliderWrapper}>
-                  {React.createElement('input', {
-                    type: 'range',
-                    min: 0,
-                    max: 100,
-                    step: 1,
-                    value: Math.round(opacity * 100),
-                    onChange: (e: any) => setOpacity(Number(e.target.value) / 100),
-                    style: {
-                      width: '100%',
-                      cursor: 'pointer',
-                      accentColor: theme.primary,
-                    },
-                  })}
-                </View>
-              ) : (
-                <View
-                  style={styles.sliderTouchArea}
-                  onLayout={(e) => setSliderWidth(Math.max(1, e.nativeEvent.layout.width))}
-                  onStartShouldSetResponder={() => true}
-                  onMoveShouldSetResponder={() => true}
-                  onResponderGrant={updateOpacityFromTouch}
-                  onResponderMove={updateOpacityFromTouch}
-                >
-                  <View style={styles.sliderTrack} pointerEvents="none">
-                    <View style={[styles.sliderFill, { width: `${opacity * 100}%` }]} />
-                  </View>
-                  <View
-                    style={[styles.sliderThumb, { left: `${opacity * 100}%` }]}
-                    pointerEvents="none"
-                  />
-                </View>
-              )}
-
-              <View style={styles.opacityButtons}>
-                {[0.25, 0.5, 0.75, 1.0].map((val) => {
-                  const isActive = Math.abs(opacity - val) < 0.02;
-                  return (
-                    <TouchableOpacity
-                      key={val}
-                      style={[styles.opBtn, isActive && styles.opBtnActive]}
-                      onPress={() => setOpacity(val)}
-                    >
-                      <Text style={[styles.opBtnText, isActive && styles.opBtnTextActive]}>
-                        {Math.round(val * 100)}%
-                      </Text>
+    return (
+        <View style={styles.overlay}>
+            <View style={styles.card}>
+                <ScrollView contentContainerStyle={styles.scrollContent}>
+                <View style={styles.headerRow}>
+                    <Text style={styles.title}>Pacjent: {scan.patient.identifier}</Text>
+                    <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                    <Text style={styles.closeBtnText}>✕ Zamknij</Text>
                     </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          )}
+                </View>
 
-          {/* Przycisk usunięcia badania */}
-          <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} disabled={deleting}>
-            <Text style={styles.deleteBtnText}>
-              {deleting ? 'Usuwanie...' : 'Usuń badanie z bazy'}
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+                <Text style={styles.subtitle}>
+                  {patientName ? `${patientName}` : ''}
+                  {scan.patient.age ? `(${scan.patient.age} lat) ` : ''}
+                  {scan.patient.gender}
+                  
+                </Text>
+
+                <Text style={styles.dateText}>
+                    Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
+                </Text>
+
+                {/* Karta z wynikiem diagnozy */}
+                <View style={styles.diagnosisBox}>
+                    <View>
+                    <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
+                    <Text style={styles.diagValue}>
+                        {CLASS_LABELS[scan.predicted_class] || scan.predicted_class.toUpperCase()}
+                    </Text>
+                    </View>
+                    <View style={styles.confidenceBadge}>
+                    <Text style={styles.confLabel}>Pewność</Text>
+                    <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
+                    </View>
+                </View>
+
+                {/* Słupki prawdopodobieństw */}
+
+                {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
+                  <View style={styles.probsContainer}>
+                    <Text style = {styles.sectionLabel}>Rozkład prawdopodobieństw (4 klasy): </Text>
+                    {Object.keys(CLASS_LABELS).map((classKey) => {
+                      const probValue = scan.probabilities[classKey] || 0;
+                      const isWinner = classKey === scan.predicted_class;
+                      return (
+                        <View key={classKey} style={styles.probRow}>
+                          <Text style={[styles.probName, isWinner && styles.probNameWinner]}>
+                            {CLASS_LABELS[classKey]}
+                          </Text>
+                          <View style={styles.probBarBackground}>
+                            <View
+                              style={[
+                                styles.probBarFill,
+                                {width: `${probValue}%`, backgroundColor:  isWinner ? '#27ae60' : '#3498db' }
+                              ]}
+                            />
+                          </View>
+                          <Text style={[styles.probValueText, isWinner && styles.probValueTextWinner]}>
+                            {probValue}%
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+
+                {/* Wizualizacja skanu i mapy ciepła */}
+                <View style={styles.imageWrapper}>
+                    <Image
+                    source={{ uri: getImageUrl(scan.original_image) }}
+                    style={styles.scanImage}
+                    resizeMode="contain"
+                    />
+                    {scan.heatmap_image && viewMode !== 'original' && (
+                    <Image
+                        source={{ uri: getImageUrl(scan.heatmap_image) }}
+                        style={[
+                        styles.scanImage,
+                        styles.heatmapOverlay,
+                        { opacity: viewMode === 'heatmap' ? 1 : opacity },
+                        ]}
+                        resizeMode="contain"
+                    />
+                    )}
+                </View>
+
+                {/* Przełącznik trybu widoku */}
+                <Text style={styles.sectionLabel}>Tryb wizualizacji XAI (Layer Grad-CAM):</Text>
+                <View style={styles.modeRow}>
+                    <TouchableOpacity
+                    style={[styles.modeBtn, viewMode === 'original' && styles.modeBtnActive]}
+                    onPress={() => setViewMode('original')}
+                    >
+                    <Text style={[styles.modeBtnText, viewMode === 'original' && styles.modeBtnTextActive]}>
+                        Oryginał MRI
+                    </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                    style={[styles.modeBtn, viewMode === 'overlay' && styles.modeBtnActive]}
+                    onPress={() => setViewMode('overlay')}
+                    >
+                    <Text style={[styles.modeBtnText, viewMode === 'overlay' && styles.modeBtnTextActive]}>
+                        Przenikanie
+                    </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                    style={[styles.modeBtn, viewMode === 'heatmap' && styles.modeBtnActive]}
+                    onPress={() => setViewMode('heatmap')}
+                    >
+                    <Text style={[styles.modeBtnText, viewMode === 'heatmap' && styles.modeBtnTextActive]}>
+                        Pełny Grad-CAM
+                    </Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* Sterowanie intensywnością nakładki w trybie Przenikania */}
+                {viewMode === 'overlay' && (
+                    <View style={styles.opacityContainer}>
+                    <Text style={styles.opacityLabel}>
+                        Intensywność warstwy Grad-CAM: {Math.round(opacity * 100)}%
+                    </Text>
+                    <View style={styles.opacityButtons}>
+                        {[0.25, 0.5, 0.75, 1.0].map((val) => (
+                        <TouchableOpacity
+                            key={val}
+                            style={[styles.opBtn, opacity === val && styles.opBtnActive]}
+                            onPress={() => setOpacity(val)}
+                        >
+                            <Text style={[styles.opBtnText, opacity === val && styles.opBtnTextActive]}>
+                            {val * 100}%
+                            </Text>
+                        </TouchableOpacity>
+                        ))}
+                    </View>
+                    </View>
+                )}
+
+                {/* Przycisk usunięcia badania */}
+                <TouchableOpacity
+                    style={styles.deleteBtn}
+                    onPress={handleDelete}
+                    disabled={deleting}
+                >
+                    <Text style={styles.deleteBtnText}>
+                    {deleting ? 'Usuwanie...' : 'Usuń badanie z bazy'}
+                    </Text>
+                </TouchableOpacity>
+                </ScrollView>
+            </View>
     </View>
   );
 }
+
+  // return (
+  //   <View style={styles.overlay}>
+  //     <View style={styles.card}>
+  //       <ScrollView contentContainerStyle={styles.scrollContent}>
+  //         <View style={styles.headerRow}>
+  //           <Text style={styles.title}>Pacjent: {scan.patient.identifier}</Text>
+  //           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+  //             <Text style={styles.closeBtnText}>✕ Zamknij</Text>
+  //           </TouchableOpacity>
+  //         </View>
+
+  //         {patientDetails ? <Text style={styles.subtitle}>{patientDetails}</Text> : null}
+
+  //         <Text style={styles.dateText}>
+  //           Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
+  //         </Text>
+
+  //         {/* Karta z wynikiem diagnozy */}
+  //         <View style={styles.diagnosisBox}>
+  //           <View style={{ flex: 1, paddingRight: 10 }}>
+  //             <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
+  //             <Text style={styles.diagValue}>
+  //               {CLASS_LABELS[scan.predicted_class] || scan.predicted_class.toUpperCase()}
+  //             </Text>
+  //           </View>
+  //           <View style={styles.confidenceBadge}>
+  //             <Text style={styles.confLabel}>Pewność</Text>
+  //             <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
+  //           </View>
+  //         </View>
+
+  //         {/* Słupki prawdopodobieństw */}
+  //         {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
+  //           <View style={styles.probsContainer}>
+  //             <Text style={styles.sectionLabel}>Rozkład prawdopodobieństw (4 klasy):</Text>
+  //             {Object.keys(CLASS_LABELS).map((classKey) => {
+  //               const probValue = scan.probabilities[classKey] ?? 0;
+  //               const isWinner = classKey === scan.predicted_class;
+  //               return (
+  //                 <View key={classKey} style={styles.probRow}>
+  //                   <Text style={[styles.probName, isWinner && styles.probNameWinner]}>
+  //                     {CLASS_LABELS[classKey]}
+  //                   </Text>
+  //                   <View style={styles.probBarBackground}>
+  //                     <View
+  //                       style={[
+  //                         styles.probBarFill,
+  //                         {
+  //                           width: `${Math.min(100, Math.max(0, probValue))}%`,
+  //                           backgroundColor: isWinner ? theme.success : theme.primary,
+  //                         },
+  //                       ]}
+  //                     />
+  //                   </View>
+  //                   <Text style={[styles.probValueText, isWinner && styles.probValueTextWinner]}>
+  //                     {probValue}%
+  //                   </Text>
+  //                 </View>
+  //               );
+  //             })}
+  //           </View>
+  //         )}
+
+  //         {/* Wizualizacja skanu i mapy ciepła */}
+  //         <View style={styles.imageWrapper}>
+  //           <Image
+  //             source={{ uri: getImageUrl(scan.original_image) }}
+  //             style={styles.scanImage}
+  //             resizeMode="contain"
+  //           />
+  //           {scan.heatmap_image && viewMode !== 'original' && (
+  //             <Image
+  //               source={{ uri: getImageUrl(scan.heatmap_image) }}
+  //               style={[
+  //                 styles.scanImage,
+  //                 styles.heatmapOverlay,
+  //                 { opacity: viewMode === 'heatmap' ? 1 : opacity },
+  //               ]}
+  //               resizeMode="contain"
+  //             />
+  //           )}
+  //         </View>
+
+  //         {/* Przełącznik trybu widoku */}
+  //         <Text style={styles.sectionLabel}>Tryb wizualizacji XAI (Layer Grad-CAM):</Text>
+  //         <View style={styles.modeRow}>
+  //           <TouchableOpacity
+  //             style={[styles.modeBtn, viewMode === 'original' && styles.modeBtnActive]}
+  //             onPress={() => setViewMode('original')}
+  //           >
+  //             <Text style={[styles.modeBtnText, viewMode === 'original' && styles.modeBtnTextActive]}>
+  //               Oryginał MRI
+  //             </Text>
+  //           </TouchableOpacity>
+
+  //           <TouchableOpacity
+  //             style={[styles.modeBtn, viewMode === 'overlay' && styles.modeBtnActive]}
+  //             onPress={() => setViewMode('overlay')}
+  //           >
+  //             <Text style={[styles.modeBtnText, viewMode === 'overlay' && styles.modeBtnTextActive]}>
+  //               Przenikanie
+  //             </Text>
+  //           </TouchableOpacity>
+
+  //           <TouchableOpacity
+  //             style={[styles.modeBtn, viewMode === 'heatmap' && styles.modeBtnActive]}
+  //             onPress={() => setViewMode('heatmap')}
+  //           >
+  //             <Text style={[styles.modeBtnText, viewMode === 'heatmap' && styles.modeBtnTextActive]}>
+  //               Pełny Grad-CAM
+  //             </Text>
+  //           </TouchableOpacity>
+  //         </View>
+
+  //         {/* Płynny suwak + szybkie presety intensywności w trybie Przenikania */}
+  //         {viewMode === 'overlay' && (
+  //           <View style={styles.opacityContainer}>
+  //             <Text style={styles.opacityLabel}>
+  //               Przezroczystość warstwy Grad-CAM: {Math.round(opacity * 100)}%
+  //             </Text>
+
+  //             {Platform.OS === 'web' ? (
+  //               <View style={styles.webSliderWrapper}>
+  //                 {React.createElement('input', {
+  //                   type: 'range',
+  //                   min: 0,
+  //                   max: 100,
+  //                   step: 1,
+  //                   value: Math.round(opacity * 100),
+  //                   onChange: (e: any) => setOpacity(Number(e.target.value) / 100),
+  //                   style: {
+  //                     width: '100%',
+  //                     cursor: 'pointer',
+  //                     accentColor: theme.primary,
+  //                   },
+  //                 })}
+  //               </View>
+  //             ) : (
+  //               <View
+  //                 style={styles.sliderTouchArea}
+  //                 onLayout={(e) => setSliderWidth(Math.max(1, e.nativeEvent.layout.width))}
+  //                 onStartShouldSetResponder={() => true}
+  //                 onMoveShouldSetResponder={() => true}
+  //                 onResponderGrant={updateOpacityFromTouch}
+  //                 onResponderMove={updateOpacityFromTouch}
+  //               >
+  //                 <View style={styles.sliderTrack} pointerEvents="none">
+  //                   <View style={[styles.sliderFill, { width: `${opacity * 100}%` }]} />
+  //                 </View>
+  //                 <View
+  //                   style={[styles.sliderThumb, { left: `${opacity * 100}%` }]}
+  //                   pointerEvents="none"
+  //                 />
+  //               </View>
+  //             )}
+
+  //             <View style={styles.opacityButtons}>
+  //               {[0.25, 0.5, 0.75, 1.0].map((val) => {
+  //                 const isActive = Math.abs(opacity - val) < 0.02;
+  //                 return (
+  //                   <TouchableOpacity
+  //                     key={val}
+  //                     style={[styles.opBtn, isActive && styles.opBtnActive]}
+  //                     onPress={() => setOpacity(val)}
+  //                   >
+  //                     <Text style={[styles.opBtnText, isActive && styles.opBtnTextActive]}>
+  //                       {Math.round(val * 100)}%
+  //                     </Text>
+  //                   </TouchableOpacity>
+  //                 );
+  //               })}
+  //             </View>
+  //           </View>
+  //         )}
+
+//           {/* Przycisk usunięcia badania */}
+//           <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete} disabled={deleting}>
+//             <Text style={styles.deleteBtnText}>
+//               {deleting ? 'Usuwanie...' : 'Usuń badanie z bazy'}
+//             </Text>
+//           </TouchableOpacity>
+//         </ScrollView>
+//       </View>
+//     </View>
+//   );
+// }
 
 const createStyles = (theme: AppTheme) =>
   StyleSheet.create({

@@ -1,14 +1,10 @@
 Django
-djangorestframework-simplejwt
 djangorestframework
+djangorestframework-simplejwt
 django-cors-headers
 
-torch
-torchvision
 captum
-monai
 matplotlib
-
 Pillow
 numpy
 psycopg2-binary

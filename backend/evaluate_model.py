@@ -34,31 +34,31 @@ PREPROCESS = transforms.Compose(
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Evaluate the trained brain-tumor CNN on a labeled image folder."
+        description="Uruchom proces ewaluacji"
     )
     parser.add_argument(
         "--data-dir",
         type=Path,
         default=DEFAULT_TESTING_DIR,
-        help="Testing folder with one subfolder per class.",
+        help="Folder testowy",
     )
     parser.add_argument(
         "--weights",
         type=Path,
-        default=BACKEND_DIR / "xai_api" / "best_brain_tumor_model_customCNN_glioma15.pth",
-        help="Path to the ResidualCustomCNN state-dict checkpoint used by the API.",
+        default=BACKEND_DIR / "xai_api" / "best_brain_tumor_model_focal_v2.pth",
+        help="Ścieżka do pliku z wagami modelu",
     )
     parser.add_argument(
         "--batch-size",
         type=int,
         default=32,
-        help="Number of images processed per batch.",
+        help="Ilość zdjęć w wsadzie",
     )
     parser.add_argument(
         "--output-prefix",
         type=Path,
         default=BACKEND_DIR / "test_results",
-        help="Output path prefix for the per-image CSV and summary JSON.",
+        help="Nazwa utworzonych wynikowych plików (dodane rozszerzenie JSON i CSV)",
     )
     return parser.parse_args()
 

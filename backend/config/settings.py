@@ -28,11 +28,21 @@ SECRET_KEY = 'django-insecure-k#@fd#*g2148#v!d62mmbe#w%56yg28l$5o)%8kya4c1laur=6
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "1").lower() in {"1", "true", "yes"}
 
-ALLOWED_HOSTS = [ '*'
-    
-    # host.strip()
-    # for host in os.getenv("ALLOWED_HOSTS", "*" if DEBUG else "").split(",")
-    # if host.strip()
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        "ALLOWED_HOSTS",
+        "localhost,127.0.0.1,192.168.0.108",
+    ).split(",")
+    if host.strip()
+]
+
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    r"^https?://192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$",
+    r"^https?://10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$",
+    r"^https?://172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}(:\d+)?$",
 ]
 
 
@@ -91,11 +101,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'brainscan_db',
-        'USER': 'postgres_user',
-        'PASSWORD': 'secretpassword',
-        'HOST': 'db', 
-        'PORT': '5432',
+        'NAME': os.getenv('POSTGRES_DB', 'brainscan_db'),
+        'USER': os.getenv('POSTGRES_USER', 'postgres_user'),
+        'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'secretpassword'),
+        'HOST': os.getenv('POSTGRES_HOST', 'db'),
+        'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
 
@@ -156,4 +166,4 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
+

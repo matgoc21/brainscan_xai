@@ -21,7 +21,9 @@ DEFAULT_CHECKPOINT = (
 
 
 class WeightedFocalLoss(nn.Module):
-    """Focal Loss z wagami klas – skupia trening na trudnych przypadkach (np. niskokontrastowy glejak)."""
+    """
+    TreninigFocal Loss z wagami klas – skupia trening na trudnych przypadkach
+    """
 
     def __init__(self, weight=None, gamma=2.0):
         super().__init__()

@@ -533,11 +533,11 @@ export default function HomeScreen() {
 
       {/* Pasek górny */}
       <View style={styles.topBar}>
-        <Text style={styles.heading}>Panel Badań MRI</Text>
+        <Text style={styles.heading}>Lista dostępnych badań</Text>
         <View style={styles.topBarButtons}>
           {Platform.OS === 'web' && (
             <TouchableOpacity style={styles.addBtn} onPress={() => setShowUploadModal(true)}>
-              <Text style={styles.btnText}>+ Dodaj badanie (Web)</Text>
+              <Text style={styles.btnText}>+ Dodaj badanie</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity style={styles.refreshBtn} onPress={fetchScans}>

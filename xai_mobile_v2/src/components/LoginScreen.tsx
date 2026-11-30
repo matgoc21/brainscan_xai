@@ -199,8 +199,8 @@ export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.title}>System BrainScan</Text>
-        <Text style={styles.subtitle}>Panel personelu medycznego</Text>
+        <Text style={styles.title}>System analizy skanów mózgu</Text>
+        <Text style={styles.subtitle}>Panel logowania personelu medycznego</Text>
         {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
 
         <TextInput

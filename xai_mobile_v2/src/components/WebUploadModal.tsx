@@ -561,7 +561,7 @@ export default function WebUploadModal({ onSuccess, onClose }: WebUploadModalPro
       return;
     }
     if (!patientId.trim()) {
-      setStatusMsg('Podanie ID / numeru kartoteki pacjenta jest wymagane.');
+      setStatusMsg('Podanie ID pacjenta jest wymagane.');
       return;
     }
 
@@ -602,7 +602,7 @@ export default function WebUploadModal({ onSuccess, onClose }: WebUploadModalPro
           <Text style={styles.header}>Prześlij skan MRI</Text>
 
           <View style={styles.autocompleteContainer}>
-            <Text style={styles.label}>ID pacjenta / pseudonim (wymagane):</Text>
+            <Text style={styles.label}>ID pacjenta (wymagane):</Text>
             <TextInput
               style={styles.input}
               placeholder="Wprowadź ID lub wyszukaj"
@@ -692,7 +692,7 @@ export default function WebUploadModal({ onSuccess, onClose }: WebUploadModalPro
             </View>
           </View>
 
-          <Text style={styles.label}>Wybierz skan z dysku komputera (JPG / PNG):</Text>
+          <Text style={styles.label}>Wybierz skan (JPG / PNG):</Text>
           {Platform.OS === 'web' && (
             <View style={styles.filePickerContainer}>
               {React.createElement('input', {
