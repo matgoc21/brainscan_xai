@@ -11,8 +11,8 @@ services:
       - "8000:8000"
     environment:
       - DEBUG=1
-      - ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.108
-      - CORS_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://192.168.0.108:8081
+      - ALLOWED_HOSTS=localhost,127.0.0.1,192.168.0.108,10.226.74.182
+      - CORS_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://192.168.0.108:8081, http://10.226.74.182:8081
       - POSTGRES_DB=brainscan_db
       - POSTGRES_USER=postgres_user
       - POSTGRES_PASSWORD=secretpassword

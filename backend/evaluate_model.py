@@ -34,7 +34,7 @@ PREPROCESS = transforms.Compose(
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Uruchom proces ewaluacji"
+        description="Uruchom proces ewaluacji (testowanie modelu_)"
     )
     parser.add_argument(
         "--data-dir",
@@ -79,7 +79,7 @@ def main():
     if not args.data_dir.is_dir():
         raise SystemExit(f"Folder testujący nie istnieje: {args.data_dir}")
     if not args.weights.is_file():
-        raise SystemExit(f"Checkpoint modelu nie istnieje: {args.weights}")
+        raise SystemExit(f"Plik z wagami modelu nie istnieje: {args.weights}")
 
     dataset = datasets.ImageFolder(args.data_dir, transform=PREPROCESS)
     if dataset.classes != CLASS_NAMES:
@@ -153,29 +153,29 @@ def main():
 
     summary = {
         "model": str(args.weights),
-        "testing_folder": str(args.data_dir),
-        "device": str(device),
-        "image_count": len(dataset),
-        "accuracy_percent": round(correct_total / len(dataset) * 100, 2),
-        "macro_precision_percent": round(
+        "folder_testowy": str(args.data_dir),
+        "urzadzenie": str(device),
+        "ilosc_zdjec": len(dataset),
+        "precyzja": round(correct_total / len(dataset) * 100, 2),
+        "precyzja_makro": round(
             sum(metrics["precision_percent"] for metrics in per_class.values())
             / len(CLASS_NAMES),
             2,
         ),
-        "macro_recall_percent": round(
+        "czulosc_makro": round(
             sum(metrics["recall_percent"] for metrics in per_class.values())
             / len(CLASS_NAMES),
             2,
         ),
-        "macro_f1_percent": round(
+        "f1_makro": round(
             sum(metrics["f1_percent"] for metrics in per_class.values())
             / len(CLASS_NAMES),
             2,
         ),
-        "classes": per_class,
-        "confusion_matrix": {
-            "labels": CLASS_NAMES,
-            "rows_actual_columns_predicted": confusion,
+        "klasy": per_class,
+        "Tablica": {
+            "etykiety": CLASS_NAMES,
+            "wyniki": confusion,
         },
     }
 
@@ -193,8 +193,8 @@ def main():
         json_file.write("\n")
 
     print(json.dumps(summary, indent=2))
-    print(f"\nPer-image predictions: {csv_path}")
-    print(f"Summary report: {json_path}")
+    print(f"\nPredykcje kazdego zdjecia: {csv_path}")
+    print(f"Podsumowanie: {json_path}")
 
 
 if __name__ == "__main__":

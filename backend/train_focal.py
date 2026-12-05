@@ -21,10 +21,6 @@ DEFAULT_CHECKPOINT = (
 
 
 class WeightedFocalLoss(nn.Module):
-    """
-    TreninigFocal Loss z wagami klas – skupia trening na trudnych przypadkach
-    """
-
     def __init__(self, weight=None, gamma=2.0):
         super().__init__()
         self.weight = weight
@@ -42,7 +38,7 @@ class WeightedFocalLoss(nn.Module):
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Trening ResidualCustomCNN z Focal Loss i priorytetem dla klasy glioma."
+        description="Trening z Focal Loss"
     )
     parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--batch-size", type=int, default=32)
@@ -51,26 +47,26 @@ def parse_args():
         "--glioma-loss-weight",
         type=float,
         default=2.5,
-        help="Mnożnik kary dla klasy glioma.",
+        help="Mnożnik wagi dla klasy glioma",
     )
     parser.add_argument(
         "--focal-gamma",
         type=float,
         default=2.0,
-        help="Parametr gamma dla Focal Loss (0 = standardowy CrossEntropy).",
+        help="Parametr gamma, 0 = entropia krzyżowa",
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--checkpoint-path",
         type=Path,
         default=DEFAULT_CHECKPOINT,
-        help="Ścieżka do zapisu wag modelu.",
+        help="Ścieżka do zapisu wag",
     )
     parser.add_argument(
         "--validation-output",
         type=Path,
         default=BACKEND_DIR / "validation_results_focal",
-        help="Prefix wyjściowy dla raportów walidacji.",
+        help="Nazwa pliku z raportem walidacji.",
     )
     return parser.parse_args()
 
@@ -144,13 +140,13 @@ def evaluate(model, loader, criterion, device, class_names, write_predictions=Fa
 
     class_metrics, macro_f1 = metrics_from_confusion(confusion, class_names)
     result = {
-        "loss": loss_total / len(loader.dataset),
-        "accuracy_percent": correct_total / len(loader.dataset) * 100,
-        "macro_f1_percent": macro_f1,
-        "classes": class_metrics,
-        "confusion_matrix": {
-            "labels": class_names,
-            "rows_actual_columns_predicted": confusion,
+        "Strata": loss_total / len(loader.dataset),
+        "Precyzja": correct_total / len(loader.dataset) * 100,
+        "F1": macro_f1,
+        "Klasy": class_metrics,
+        "Tablica": {
+            "etykiety": class_names,
+            "wyniki": confusion,
         },
     }
     return result, predictions
@@ -159,7 +155,7 @@ def evaluate(model, loader, criterion, device, class_names, write_predictions=Fa
 def train():
     args = parse_args()
     if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0:
-        raise SystemExit("Epoki, batch size i learning rate muszą być dodatnie.")
+        raise SystemExit("Epoki, rozmiar wsadu i learning rate muszą być dodatnie.")
     if args.glioma_loss_weight <= 0:
         raise SystemExit("Mnożnik dla gliomy musi być dodatni.")
 
@@ -174,7 +170,6 @@ def train():
         if torch.backends.mps.is_available()
         else "cpu"
     )
-    print(f"Urządzenie: {device} | Glioma weight: {args.glioma_loss_weight} | Gamma: {args.focal_gamma}")
 
     train_loader, validation_loader, class_names = get_dataloaders(
         batch_size=args.batch_size,
@@ -183,13 +178,10 @@ def train():
     expected_classes = ["glioma", "meningioma", "notumor", "pituitary"]
     if class_names != expected_classes:
         raise ValueError(
-            f"Oczekiwana kolejność klas: {expected_classes}, znaleziono {class_names}."
+            f"Oczekiwane klasy: {expected_classes}, znaleziono {class_names}."
         )
 
     model = ResidualCustomCNN(num_classes=len(class_names)).to(device)
-
-    # class_weights = torch.ones(len(class_names), device=device)
-    # class_weights[class_names.index("glioma")] = args.glioma_loss_weight
 
     train_subset = train_loader.dataset
     train_targets = [train_subset.dataset.targets[i] for i in train_subset.indices]
@@ -199,22 +191,14 @@ def train():
     ).float()
 
     class_weights = class_counts.sum() / (len(class_names) * class_counts)
-    # Dodatkowy priorytet (boost) dla glioma liczony względem zbalansowanej bazy
     class_weights[class_names.index("glioma")] *= args.glioma_loss_weight
     class_weights = class_weights.to(device)
 
-    print("Liczebność klas (train):", dict(zip(class_names, class_counts.int().tolist())))
-    print("Wagi klas w Focal Loss:", {c: round(w, 3) for c, w in zip(class_names, class_weights.tolist())})
+    print("Liczebność klas (zbiór trenujący):", dict(zip(class_names, class_counts.int().tolist())))
+    print("Wagi klas:", {c: round(w, 3) for c, w in zip(class_names, class_weights.tolist())})
 
     train_criterion = WeightedFocalLoss(weight=class_weights, gamma=args.focal_gamma)
     validation_criterion = nn.CrossEntropyLoss()
-
-    # optimizer = optim.AdamW(
-    #     model.parameters(), lr=args.learning_rate, weight_decay=1e-2
-    # )
-    # scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-    #     optimizer, mode="min", factor=0.5, patience=5
-    # )
     optimizer = optim.AdamW(
     model.parameters(), lr=args.learning_rate, weight_decay=1e-3
     )
@@ -227,7 +211,7 @@ def train():
     best_model_weights = copy.deepcopy(model.state_dict())
 
     for epoch in range(args.epochs):
-        print(f"\nEpoch {epoch + 1}/{args.epochs}")
+        print(f"\nEpoka {epoch + 1}/{args.epochs}")
         model.train()
         train_loss_total = 0.0
         train_correct_total = 0
@@ -252,26 +236,22 @@ def train():
         macro_f1 = validation["macro_f1_percent"]
 
         print(
-            f"Train loss: {train_loss:.4f} | Train accuracy: {train_accuracy:.2f}%"
+            f"Strata treningowa: {train_loss:.4f} | Precyzja treningowa: {train_accuracy:.2f}%"
         )
         print(
-            f"Validation loss: {validation['loss']:.4f} | "
-            f"accuracy: {validation['accuracy_percent']:.2f}% | "
-            f"macro F1: {macro_f1:.2f}% | "
-            f"glioma recall: {glioma_recall:.2f}%"
+            f"Strata walidacji: {validation['loss']:.4f} | "
+            f"Precyzja: {validation['accuracy_percent']:.2f}% | "
+            f"F1: {macro_f1:.2f}% | "
+            f"czułość glejaka: {glioma_recall:.2f}%"
         )
-
-        # Kompozytowy wynik premiujący wysokie glioma_recall przy zachowaniu wysokiego macro F1
-        #composite_score = 0.4 * macro_f1 + 0.6 * glioma_recall
         composite_score = 0.8 * macro_f1 + 0.2 * glioma_recall
-        #scheduler.step(validation["loss"])
         scheduler.step()
 
         if composite_score > best_composite_score:
             best_composite_score = composite_score
             best_metrics = (macro_f1, glioma_recall)
             best_model_weights = copy.deepcopy(model.state_dict())
-            print(f"Nowy najlepszy checkpoint (score: {composite_score:.2f}).")
+            print(f"Nowy najlepszy model (wynik: {composite_score:.2f}).")
 
     model.load_state_dict(best_model_weights)
     args.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
@@ -295,10 +275,10 @@ def train():
     with json_path.open("w", encoding="utf-8") as json_file:
         json.dump(
             {
-                "checkpoint": str(args.checkpoint_path),
+                "model": str(args.checkpoint_path),
                 "seed": args.seed,
-                "glioma_loss_weight": args.glioma_loss_weight,
-                "focal_gamma": args.focal_gamma,
+                "waga glejaka": args.glioma_loss_weight,
+                "gamma": args.focal_gamma,
                 "learning_rate": args.learning_rate,
                 **final_validation,
             },
@@ -307,9 +287,9 @@ def train():
         )
         json_file.write("\n")
 
-    print(f"\nBest validation macro F1: {best_metrics[0]:.2f}%")
-    print(f"Best validation glioma recall: {best_metrics[1]:.2f}%")
-    print(f"Checkpoint saved to: {args.checkpoint_path}")
+    print(f"\nNajlepsze makro f1 w waliadcji: {best_metrics[0]:.2f}%")
+    print(f"Najlepsza czułość dla glejaka: {best_metrics[1]:.2f}%")
+    print(f"model zapisany w: {args.checkpoint_path}")
 
 
 if __name__ == "__main__":

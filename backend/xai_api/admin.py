@@ -7,4 +7,4 @@ class ScanAnalysisAdmin(admin.ModelAdmin):
     list_filter = ('predicted_class', 'created_at')
     search_fields = ('patient_id', 'user__username')
 
-# Register your models here.
+

@@ -22,7 +22,6 @@ class ScanAnalysis(models.Model):
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='scans')
-    # patient_id = models.CharField(max_length=100, default='Anonimowy')
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='scans')
     original_image = models.ImageField(upload_to='scans/original/')
     heatmap_image = models.ImageField(upload_to = 'scans/heatmaps/', null=True, blank=True)
