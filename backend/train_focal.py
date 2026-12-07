@@ -16,7 +16,7 @@ from xai_api.model import ResidualCustomCNN
 
 BACKEND_DIR = Path(__file__).resolve().parent
 DEFAULT_CHECKPOINT = (
-    BACKEND_DIR / "xai_api" / "best_brain_tumor_model_focal_glioma.pth"
+    BACKEND_DIR / "xai_api" / "best_brain_tumor_model_focal_v2.pth"
 )
 
 

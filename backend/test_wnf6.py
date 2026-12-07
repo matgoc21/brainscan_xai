@@ -11,6 +11,9 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+"""
+Test wygenerowany za pomocą Google Gemini (dodatek B).
+"""
 
 def encode_multipart(fields: dict, file_field: str, file_path: Path):
     boundary = f"----BrainScanBenchmark{uuid.uuid4().hex}"
@@ -102,7 +105,6 @@ def main():
     parser.add_argument("--testing-dir", default="/app/dataset/archive/Testing", help="Katalog ze skanami")
     parser.add_argument("--count", type=int, default=24, help="Liczba mierzonych żądań")
     parser.add_argument("--output", default="test_wnf6_results.json", help="Plik wyjściowy JSON")
-    #parser.add_argument("--keep", action="store_true", help="Nie usuwaj utworzonych badań testowych po zakończeniu")
     args = parser.parse_args()
 
     base_url = args.base_url.rstrip("/")
@@ -120,13 +122,11 @@ def main():
     bench_patient_id = f"BENCH-{uuid.uuid4().hex[:6].upper()}"
 
     try:
-        # 1 żądanie rozgrzewkowe (wyłączone ze statystyk głównych)
         print("Żądanie próbne")
         warm_time, _, warm_data = upload_scan(base_url, access_token, bench_patient_id, images[0])
         created_ids.append(warm_data["id"])
         print(f"Czas próbny: {warm_time:.3f} s")
 
-        # Główna seria pomiarowa WNF-6
         print(f"Pomiar {len(images)} żądań POST")
         timings = []
         for i, img_path in enumerate(images, start=1):
@@ -141,7 +141,6 @@ def main():
         sorted_times = sorted(timings)
         p95_idx = min(len(sorted_times) - 1, int(0.95 * len(sorted_times)))
 
-        # Test determinizmu WNF-7 (5 powtórzeń na tym samym skanie przez HTTP)
         print("Test determinizmu XAI")
         det_hashes = []
         det_preds = []
@@ -189,8 +188,6 @@ def main():
                     )
                 except urllib.error.HTTPError:
                     pass
-
-        # Wylogowanie z unieważnieniem tokenu refresh
         try:
             api_json_request(
                 f"{base_url}/api/token/blacklist/",

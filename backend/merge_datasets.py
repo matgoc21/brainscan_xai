@@ -8,6 +8,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+"""
+Skrpyt wygenerowany z pomocą Google Gemini (dodatek B).
+"""
+
 TRAIN_DIR = Path("/app/dataset/archive/Training")
 TEST_DIR = Path("/app/dataset/archive/Testing")
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
@@ -15,7 +19,6 @@ RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
 POPCOUNT_LUT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
 
 CLASS_MAPPING = {
-    # Glioma i jego kliniczne podtypy
     "glioma": "glioma",
     "glioma_tumor": "glioma",
     "glioma tumor": "glioma",
@@ -26,18 +29,15 @@ CLASS_MAPPING = {
     "ependimoma": "glioma",
     "ependymoma": "glioma",
     "ganglioglioma": "glioma",
-    # Meningioma
     "meningioma": "meningioma",
     "meningioma_tumor": "meningioma",
     "meningioma tumor": "meningioma",
-    # No tumor
     "notumor": "notumor",
     "no_tumor": "notumor",
     "no tumor": "notumor",
     "no": "notumor",
     "normal": "notumor",
     "healthy": "notumor",
-    # Pituitary
     "pituitary": "pituitary",
     "pituitary_tumor": "pituitary",
     "pituitary tumor": "pituitary",
@@ -186,7 +186,7 @@ def main():
         before = current_train_counts[cls]
         added = added_counts[cls]
         print(f"  {cls:11s}: było {before:4d}  + dodano {added:4d}  => łącznie {before + added:4d}")
-    print(f"Odrzucono duplikatów / wycieków: {skipped_dups}")
+    print(f"Odrzucono duplikatów: {skipped_dups}")
     print(f"Pominięto uszkodzonych plików:   {skipped_errors}")
 
 

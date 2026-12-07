@@ -18,7 +18,9 @@ from .models import Patient, ScanAnalysis
 
 
 TEMP_MEDIA_ROOT = tempfile.mkdtemp(prefix="brainscan_test_media_")
-
+"""
+Testy wygenerowane przez Google Gemini (dodatek B).
+"""
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA_ROOT)
 class BrainScanIntegrationTests(APITestCase):
@@ -70,7 +72,6 @@ class BrainScanIntegrationTests(APITestCase):
         img = Image.new("RGB", (width, height), color=(0, 0, 0))
         draw = ImageDraw.Draw(img)
 
-        # Zarys czaszki i miąższu mózgu
         margin_x, margin_y = int(width * 0.18), int(height * 0.14)
         draw.ellipse(
             (margin_x, margin_y, width - margin_x, height - margin_y),
@@ -78,7 +79,6 @@ class BrainScanIntegrationTests(APITestCase):
             outline=(190, 190, 190),
             width=4,
         )
-        # Symulowane ognisko hiperintensywne
         cx = width // 2 + lesion_offset[0]
         cy = height // 2 + lesion_offset[1]
         r = min(width, height) // 9
@@ -101,11 +101,8 @@ class BrainScanIntegrationTests(APITestCase):
             fmt=fmt,
             lesion_offset=lesion_offset,
         )
-        return SimpleUploadedFile(filename, raw_bytes, content_type=content_type)
-
-    # ------------------------------------------------------------------
+        return SimpleUploadedFile(filename, raw_bytes, content_type=content_type) 
     # T-01: Logowanie poprawne i błędne (WF-6)
-    # ------------------------------------------------------------------
     def test_t01_login_success_and_failure(self):
         ok_resp = self._obtain_tokens("dr_kowalski", "StrongPassword123!")
         self.assertEqual(ok_resp.status_code, status.HTTP_200_OK)
@@ -114,10 +111,7 @@ class BrainScanIntegrationTests(APITestCase):
 
         bad_resp = self._obtain_tokens("dr_kowalski", "ZleHaslo999!")
         self.assertEqual(bad_resp.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    # ------------------------------------------------------------------
     # T-02: Odświeżanie i rotacja tokenów JWT z czarną listą (WF-6, WF-11)
-    # ------------------------------------------------------------------
     def test_t02_token_refresh_and_rotation_blacklist(self):
         _, old_refresh = self._authenticate("dr_kowalski", "StrongPassword123!")
 
@@ -130,8 +124,6 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertIn("access", refresh_resp.data)
         self.assertIn("refresh", refresh_resp.data)
         self.assertNotEqual(refresh_resp.data["refresh"], old_refresh)
-
-        # Ponowna próba użycia zrotowanego (unieważnionego) tokenu refresh
         reuse_resp = self.client.post(
             "/api/token/refresh/",
             {"refresh": old_refresh},
@@ -139,9 +131,7 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertEqual(reuse_resp.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    # ------------------------------------------------------------------
     # T-03: Wylogowanie z serwerowym unieważnieniem tokenu (WF-11)
-    # ------------------------------------------------------------------
     def test_t03_logout_blacklists_refresh_token(self):
         _, refresh_token = self._authenticate("dr_kowalski", "StrongPassword123!")
 
@@ -151,21 +141,15 @@ class BrainScanIntegrationTests(APITestCase):
             format="json",
         )
         self.assertEqual(logout_resp.status_code, status.HTTP_200_OK)
-
-        # Próba odnowienia sesji unieważnionym tokenem po wylogowaniu
         refresh_after_logout = self.client.post(
             "/api/token/refresh/",
             {"refresh": refresh_token},
             format="json",
         )
         self.assertEqual(refresh_after_logout.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    # ------------------------------------------------------------------
     # T-04: Ochrona przed dostępem nieuwierzytelnionym (WF-10)
-    # ------------------------------------------------------------------
     def test_t04_unauthenticated_access_rejected(self):
-        self.client.credentials()  # brak nagłówka Authorization
-
+        self.client.credentials()  
         self.assertEqual(
             self.client.get("/api/scans/").status_code,
             status.HTTP_401_UNAUTHORIZED,
@@ -179,16 +163,12 @@ class BrainScanIntegrationTests(APITestCase):
             status.HTTP_401_UNAUTHORIZED,
         )
 
-        # Sfałszowany / niepoprawny token JWT
         self.client.credentials(HTTP_AUTHORIZATION="Bearer invalid.jwt.token")
         self.assertEqual(
             self.client.get("/api/scans/").status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
-
-    # ------------------------------------------------------------------
     # T-05: Izolacja danych lekarzy i ochrona przed IDOR (WF-10)
-    # ------------------------------------------------------------------
     def test_t05_doctor_data_isolation_idor_protection(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
         create_resp = self.client.post(
@@ -202,7 +182,6 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(create_resp.status_code, status.HTTP_201_CREATED)
         scan_id = create_resp.data["id"]
 
-        # Przełączenie na drugiego lekarza
         self._authenticate("dr_nowak", "AnotherPassword123!")
 
         list_resp = self.client.get("/api/scans/")
@@ -213,7 +192,6 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(patients_resp.status_code, status.HTTP_200_OK)
         self.assertEqual(len(patients_resp.data), 0)
 
-        # Próba bezpośredniego odczytu i usunięcia cudzego badania po ID -> 404 (brak enumeracji)
         self.assertEqual(
             self.client.get(f"/api/scans/{scan_id}/").status_code,
             status.HTTP_404_NOT_FOUND,
@@ -224,9 +202,7 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertTrue(ScanAnalysis.objects.filter(pk=scan_id).exists())
 
-    # ------------------------------------------------------------------
     # T-06: Przesłanie skanu z minimalnymi danymi (pseudonimizacja, WF-1–WF-5, WNF-5)
-    # ------------------------------------------------------------------
     def test_t06_upload_valid_scan_minimal_patient_data(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
         orig_size = (320, 240)
@@ -254,7 +230,6 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(set(probs.keys()), {"glioma", "meningioma", "notumor", "pituitary"})
         self.assertAlmostEqual(sum(probs.values()), 100.0, delta=0.1)
 
-        # Weryfikacja plików na dysku oraz interpolacji mapy ciepła do rozdzielczości oryginału
         scan = ScanAnalysis.objects.get(pk=data["id"])
         self.assertTrue(os.path.exists(scan.original_image.path))
         self.assertTrue(os.path.exists(scan.heatmap_image.path))
@@ -262,13 +237,10 @@ class BrainScanIntegrationTests(APITestCase):
             self.assertEqual(heatmap_img.format, "PNG")
             self.assertEqual(heatmap_img.size, orig_size)
 
-    # ------------------------------------------------------------------
     # T-07: Walidacja plików uszkodzonych, nieobsługiwanych i > 15 MB
-    # ------------------------------------------------------------------
     def test_t07_upload_invalid_corrupted_and_oversized_files(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
 
-        # Brak identyfikatora pacjenta
         resp_no_id = self.client.post(
             "/api/scans/",
             {"image": self._make_uploaded_image()},
@@ -277,15 +249,12 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(resp_no_id.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("error", resp_no_id.data)
 
-        # Brak pliku obrazu
         resp_no_file = self.client.post(
             "/api/scans/",
             {"patient_identifier": "PAT-ERR-01"},
             format="multipart",
         )
         self.assertEqual(resp_no_file.status_code, status.HTTP_400_BAD_REQUEST)
-
-        # Uszkodzony plik tekstowy z rozszerzeniem .jpg
         fake_jpg = SimpleUploadedFile(
             "not_an_image.jpg",
             b"to nie jest plik obrazu MRI",
@@ -298,7 +267,6 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertEqual(resp_corrupt.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # Nieobsługiwany format obrazu (GIF)
         gif_file = self._make_uploaded_image(
             filename="scan.gif",
             fmt="GIF",
@@ -311,7 +279,6 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertEqual(resp_gif.status_code, status.HTTP_400_BAD_REQUEST)
 
-        # Przekroczenie limitu 15 MB
         oversized_file = SimpleUploadedFile(
             "huge_scan.png",
             b"\x00" * (15 * 1024 * 1024 + 1),
@@ -325,13 +292,10 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(resp_huge.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(ScanAnalysis.objects.count(), 0)
 
-    # ------------------------------------------------------------------
     # T-08: Walidacja demografii i spójność kartoteki pacjenta
-    # ------------------------------------------------------------------
     def test_t08_patient_demographics_validation_and_conflicts(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
 
-        # Niepoprawny wiek (> 130)
         resp_bad_age = self.client.post(
             "/api/scans/",
             {
@@ -342,8 +306,6 @@ class BrainScanIntegrationTests(APITestCase):
             format="multipart",
         )
         self.assertEqual(resp_bad_age.status_code, status.HTTP_400_BAD_REQUEST)
-
-        # Niepoprawna płeć
         resp_bad_gender = self.client.post(
             "/api/scans/",
             {
@@ -354,8 +316,6 @@ class BrainScanIntegrationTests(APITestCase):
             format="multipart",
         )
         self.assertEqual(resp_bad_gender.status_code, status.HTTP_400_BAD_REQUEST)
-
-        # Poprawna rejestracja pacjenta z pełnymi danymi
         resp_ok = self.client.post(
             "/api/scans/",
             {
@@ -370,7 +330,6 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertEqual(resp_ok.status_code, status.HTTP_201_CREATED)
 
-        # Próba dodania skanu dla tego samego ID ze sprzeczną płcią i wiekiem
         resp_conflict = self.client.post(
             "/api/scans/",
             {
@@ -383,8 +342,6 @@ class BrainScanIntegrationTests(APITestCase):
         )
         self.assertEqual(resp_conflict.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Płeć w bazie: 'M'", resp_conflict.data["error"])
-
-        # Ponowne badanie z pustymi polami opcjonalnymi powinno podpiąć się pod istniejącą kartotekę
         resp_reuse = self.client.post(
             "/api/scans/",
             {
@@ -396,10 +353,7 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(resp_reuse.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Patient.objects.filter(identifier="PAT-DEMO-01").count(), 1)
         self.assertEqual(ScanAnalysis.objects.count(), 2)
-
-    # ------------------------------------------------------------------
     # T-09: Sortowanie chronologiczne, wyszukiwanie i filtrowanie (WF-7, WF-8)
-    # ------------------------------------------------------------------
     def test_t09_filtering_search_and_date_range(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
 
@@ -434,35 +388,27 @@ class BrainScanIntegrationTests(APITestCase):
             confidence_percent=97.2,
             probabilities={"glioma": 0.5, "meningioma": 1.3, "notumor": 1.0, "pituitary": 97.2},
         )
-
-        # Ustawienie rozdzielnych dat dla weryfikacji sortowania i zakresu dat
         now = timezone.now()
         old_date = now - timedelta(days=10)
         ScanAnalysis.objects.filter(pk=scan_old.pk).update(created_at=old_date)
         ScanAnalysis.objects.filter(pk=scan_new.pk).update(created_at=now)
 
-        # Chronologia malejąca (-created_at)
         all_resp = self.client.get("/api/scans/")
         self.assertEqual(all_resp.status_code, status.HTTP_200_OK)
         self.assertEqual([item["id"] for item in all_resp.data], [scan_new.id, scan_old.id])
 
-        # Filtr po klasie
         cls_resp = self.client.get("/api/scans/?class=glioma")
         self.assertEqual([item["id"] for item in cls_resp.data], [scan_old.id])
 
-        # Wyszukiwanie po nazwisku pacjenta
         search_resp = self.client.get("/api/scans/?search=Wiśniewski")
         self.assertEqual([item["id"] for item in search_resp.data], [scan_new.id])
 
-        # Filtr po zakresie dat (tylko nowsze badanie)
         date_from = (now - timedelta(days=2)).strftime("%Y-%m-%d")
         date_to = now.strftime("%Y-%m-%d")
         date_resp = self.client.get(f"/api/scans/?date_from={date_from}&date_to={date_to}")
         self.assertEqual([item["id"] for item in date_resp.data], [scan_new.id])
 
-    # ------------------------------------------------------------------
     # T-10: Usuwanie badania, plików z dysku i osieroconej kartoteki pacjenta
-    # ------------------------------------------------------------------
     def test_t10_delete_scan_removes_files_and_orphan_patient(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
 
@@ -484,23 +430,19 @@ class BrainScanIntegrationTests(APITestCase):
         s1_orig, s1_heat = scan1.original_image.path, scan1.heatmap_image.path
         s2_orig, s2_heat = scan2.original_image.path, scan2.heatmap_image.path
 
-        # Usunięcie pierwszego z dwóch badań -> pliki znikają, pacjent pozostaje w bazie
         del1 = self.client.delete(f"/api/scans/{scan1.id}/")
         self.assertEqual(del1.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(os.path.exists(s1_orig))
         self.assertFalse(os.path.exists(s1_heat))
         self.assertTrue(Patient.objects.filter(identifier="PAT-DEL-01").exists())
 
-        # Usunięcie ostatniego badania -> znikają pliki oraz pusta kartoteka pacjenta
         del2 = self.client.delete(f"/api/scans/{scan2.id}/")
         self.assertEqual(del2.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(os.path.exists(s2_orig))
         self.assertFalse(os.path.exists(s2_heat))
         self.assertFalse(Patient.objects.filter(identifier="PAT-DEL-01").exists())
 
-    # ------------------------------------------------------------------
     # WNF-7: Determinizm wnioskowania i generowania mapy Layer Grad-CAM
-    # ------------------------------------------------------------------
     def test_wnf7_xai_determinism(self):
         self._authenticate("dr_kowalski", "StrongPassword123!")
         fixed_bytes = self._create_mri_image_bytes(size=(256, 256), lesion_offset=(20, -15))
@@ -524,12 +466,10 @@ class BrainScanIntegrationTests(APITestCase):
         self.assertEqual(r1.status_code, status.HTTP_201_CREATED)
         self.assertEqual(r2.status_code, status.HTTP_201_CREATED)
 
-        # Identyczne predykcje i rozkłady prawdopodobieństw
         self.assertEqual(r1.data["predicted_class"], r2.data["predicted_class"])
         self.assertEqual(r1.data["confidence_percent"], r2.data["confidence_percent"])
         self.assertEqual(r1.data["probabilities"], r2.data["probabilities"])
 
-        # Porównanie map ciepła binarnie (SHA-256) oraz piksel po pikselu (MAE = 0.0)
         scan1 = ScanAnalysis.objects.get(pk=r1.data["id"])
         scan2 = ScanAnalysis.objects.get(pk=r2.data["id"])
 

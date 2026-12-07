@@ -129,7 +129,6 @@ export default function ScanDetailModal({ scan, onClose, onDeleted }: ScanDetail
                     Data badania: {new Date(scan.created_at).toLocaleString('pl-PL')}
                 </Text>
 
-                {/* Karta*/}
                 <View style={styles.diagnosisBox}>
                     <View>
                     <Text style={styles.diagLabel}>Rozpoznanie modelu:</Text>
@@ -142,8 +141,6 @@ export default function ScanDetailModal({ scan, onClose, onDeleted }: ScanDetail
                     <Text style={styles.confValue}>{scan.confidence_percent}%</Text>
                     </View>
                 </View>
-
-                {/* Prawdopodobieństwa */}
 
                 {scan.probabilities && Object.keys(scan.probabilities).length > 0 && (
                   <View style={styles.probsContainer}>
@@ -245,7 +242,6 @@ export default function ScanDetailModal({ scan, onClose, onDeleted }: ScanDetail
                     </View>
                 )}
 
-                {/* Przycisk usunięcia badania */}
                 <TouchableOpacity
                     style={styles.deleteBtn}
                     onPress={handleDelete}
